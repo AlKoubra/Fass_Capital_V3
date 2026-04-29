@@ -34,6 +34,9 @@ export const clientAPI = {
   requestAnalysis: (data) => api.post('/clients/analyses', data),
   getProfile: () => api.get('/clients/profile'),
   updateProfile: (data) => api.put('/clients/profile', data),
+  getInvoices: () => api.get('/clients/invoices'),
+  getInvoice: (id) => api.get(`/clients/invoices/${id}`),
+  createInvoice: (data) => api.post('/clients/invoices', data),
 };
 
 export const partnerAPI = {
@@ -44,6 +47,10 @@ export const partnerAPI = {
   getReports: () => api.get('/partners/reports'),
   createReport: (data) => api.post('/partners/reports', data),
   downloadReport: (id) => api.get(`/partners/reports/${id}/download`, { responseType: 'blob' }),
+  getInvoices: () => api.get('/partners/invoices'),
+  getInvoice: (id) => api.get(`/partners/invoices/${id}`),
+  reviewInvoice: (id, data) => api.put(`/partners/invoices/${id}`, data),
+  analyseInvoice: (id) => api.post(`/partners/invoices/${id}/analyse`),
 };
 
 export const adminAPI = {

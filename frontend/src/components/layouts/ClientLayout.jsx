@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
-import { BarChart3, Ticket, User, LogOut, Menu, X, MessageSquare } from 'lucide-react';
+import { BarChart3, Ticket, User, LogOut, Menu, X, MessageSquare, FileText } from 'lucide-react';
 
 export default function ClientLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -12,6 +12,7 @@ export default function ClientLayout({ children }) {
   const handleLogout = () => { logout(); navigate('/login'); };
 
   const navItems = [
+    { icon: <FileText className="w-5 h-5" />, label: 'Factures', path: '/client/invoices' },
     { icon: <Ticket className="w-5 h-5" />, label: 'Tickets', path: '/client/tickets' },
     { icon: <BarChart3 className="w-5 h-5" />, label: 'Analyses', path: '/client/analysis' },
     { icon: <MessageSquare className="w-5 h-5" />, label: 'Assistant IA', path: '/client/assistant' },

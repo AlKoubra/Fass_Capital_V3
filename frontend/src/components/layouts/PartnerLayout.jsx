@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
-import { Users, Wallet, BarChart3, LogOut, Menu, X } from 'lucide-react';
+import { Users, Wallet, BarChart3, LogOut, Menu, X, FileText } from 'lucide-react';
 
 export default function PartnerLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -14,6 +14,7 @@ export default function PartnerLayout({ children }) {
   };
 
   const navItems = [
+    { icon: <FileText className="w-5 h-5" />, label: 'Factures', path: '/partner/invoices' },
     { icon: <Users className="w-5 h-5" />, label: 'Clients', path: '/partner/clients' },
     { icon: <Wallet className="w-5 h-5" />, label: 'Commissions', path: '/partner/commissions' },
     { icon: <BarChart3 className="w-5 h-5" />, label: 'Reports', path: '/partner/reports' },

@@ -25,6 +25,7 @@ class User(Base):
 
     tickets = relationship("Ticket", back_populates="user", cascade="all, delete-orphan")
     analyses = relationship("Analysis", back_populates="user", cascade="all, delete-orphan")
+    invoices = relationship("Invoice", back_populates="user", cascade="all, delete-orphan")
     partner_clients = relationship("PartnerClient", back_populates="partner", cascade="all, delete-orphan")
     commissions = relationship("Commission", back_populates="partner", cascade="all, delete-orphan")
     reports = relationship("Report", back_populates="partner", cascade="all, delete-orphan")
@@ -103,6 +104,27 @@ class Report(Base):
     created_at = Column(DateTime, default=now)
 
     partner = relationship("User", back_populates="reports")
+
+
+class Invoice(Base):
+    __tablename__ = "invoices"
+    id = Column(Integer, primary_key=True, index=True)
+    ref = Column(String, unique=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    numero = Column(String, nullable=False)
+    debiteur = Column(String, nullable=False)
+    debiteur_email = Column(String, default="")
+    montant = Column(Float, nullable=False)
+    echeance_jours = Column(Integer, default=30)
+    date_emission = Column(String, nullable=False)
+    description = Column(Text, default="")
+    status = Column(String, default="soumise")  # soumise | en_examen | approuvee | rejetee
+    partner_notes = Column(Text, default="")
+    analyse_ia = Column(Text, default="")  # JSON pipeline agents
+    created_at = Column(DateTime, default=now)
+    updated_at = Column(DateTime, default=now, onupdate=now)
+
+    user = relationship("User", back_populates="invoices")
 
 
 class AuditLog(Base):

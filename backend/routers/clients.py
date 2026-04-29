@@ -1,7 +1,7 @@
 """Client routes — tickets, analyses, profile."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -135,6 +135,67 @@ def update_analysis(analysis_id: int, data: dict, current_user: models.User = De
     db.commit()
     db.refresh(a)
     return _analysis_out(a)
+
+
+# ── Factures ──────────────────────────────────────────────────────────────
+
+class InvoiceCreate(BaseModel):
+    numero: str
+    debiteur: str
+    debiteur_email: str = ""
+    montant: float
+    echeance_jours: int = 30
+    date_emission: str = ""
+    description: str = ""
+
+
+def _invoice_out(inv: models.Invoice) -> dict:
+    return {
+        "id": inv.id,
+        "ref": inv.ref,
+        "numero": inv.numero,
+        "debiteur": inv.debiteur,
+        "debiteur_email": inv.debiteur_email,
+        "montant": inv.montant,
+        "echeance_jours": inv.echeance_jours,
+        "date_emission": inv.date_emission,
+        "description": inv.description,
+        "status": inv.status,
+        "partner_notes": inv.partner_notes,
+        "created": inv.created_at.date().isoformat() if inv.created_at else "",
+    }
+
+
+@router.get("/invoices")
+def get_invoices(current_user: models.User = Depends(require_role("client", "admin")), db: Session = Depends(get_db)):
+    items = db.query(models.Invoice).filter(models.Invoice.user_id == current_user.id).order_by(models.Invoice.created_at.desc()).all()
+    return [_invoice_out(i) for i in items]
+
+
+@router.get("/invoices/{invoice_id}")
+def get_invoice(invoice_id: int, current_user: models.User = Depends(require_role("client", "admin")), db: Session = Depends(get_db)):
+    inv = db.query(models.Invoice).filter(models.Invoice.id == invoice_id, models.Invoice.user_id == current_user.id).first()
+    if not inv:
+        raise HTTPException(404, "Facture introuvable")
+    return _invoice_out(inv)
+
+
+@router.post("/invoices")
+def create_invoice(data: InvoiceCreate, current_user: models.User = Depends(require_role("client", "admin")), db: Session = Depends(get_db)):
+    count = db.query(models.Invoice).filter(models.Invoice.user_id == current_user.id).count()
+    ref = f"FAC-{count + 1:03d}-{current_user.id}"
+    emission = data.date_emission or datetime.utcnow().date().isoformat()
+    inv = models.Invoice(
+        ref=ref, user_id=current_user.id, numero=data.numero,
+        debiteur=data.debiteur, debiteur_email=data.debiteur_email,
+        montant=data.montant, echeance_jours=data.echeance_jours,
+        date_emission=emission, description=data.description,
+    )
+    db.add(inv)
+    db.commit()
+    db.refresh(inv)
+    log_action(db, user_id=current_user.id, user_name=current_user.name, action="Facture soumise", resource=inv.ref)
+    return _invoice_out(inv)
 
 
 # ── Profile ────────────────────────────────────────────────────────────────
