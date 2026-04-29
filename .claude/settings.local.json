@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(docker info *)",
+      "PowerShell(pip install crewai==0.86.0 2>&1)",
+      "PowerShell(tail -5)",
+      "PowerShell(pip install crewai==0.86.0)",
+      "PowerShell(pip install crewai)"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+services:
+
+  # ── Application ────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: faas-capital:latest
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-faas}:${POSTGRES_PASSWORD:-faas_dev_password}@postgres:5432/${POSTGRES_DB:-faas}
+      QDRANT_URL: http://qdrant:6333
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-changeme-dev-secret-min-32-chars!!}
+      AUDIT_LOG_HASH_SALT: ${AUDIT_LOG_HASH_SALT:-changeme-dev-salt-min-32-chars!!}
+      FAAS_ENV: ${FAAS_ENV:-development}
+      FAAS_LOG_LEVEL: ${FAAS_LOG_LEVEL:-INFO}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_ENABLED: ${SMTP_ENABLED:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+
+  # ── Infrastructure ─────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-faas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-faas_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-faas}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-faas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    ports:
+      - "${QDRANT_HTTP_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    # healthcheck géré côté API (entrypoint attend Qdrant)
+
+
+# litellm and ollama commented out - not needed for CrewAI
+  # Uncomment when ready and ensure images are available locally
+  # litellm:
+  #   image: ghcr.io/berriai/litellm:v1.52.6-stable
+  #   ports:
+  #     - "${LITELLM_PORT:-4000}:4000"
+  #   environment:
+  #     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  #     LITELLM_MASTER_KEY: ${LITELLM_API_KEY:-sk-faas-local-dev}
+  #     OLLAMA_BASE_URL: http://ollama:11434
+  #   volumes:
+  #     - ./deploy/litellm.config.yaml:/app/config.yaml:ro
+  #   command: ["--config", "/app/config.yaml", "--port", "4000"]
+
+  # ollama:
+  #   image: ollama/ollama:0.4.1
+  #   ports:
+  #     - "${OLLAMA_PORT:-11434}:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   healthcheck:
+  #     test: ["CMD", "ollama", "list"]
+  #     interval: 30s
+  #     start_period: 60s
+
+volumes:
+  postgres-data:
+  qdrant-data:

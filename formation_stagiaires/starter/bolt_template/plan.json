@@ -1,0 +1,55 @@
+{
+  "bolt_id": "NN_<slug>",
+  "intent_ref": "making_of/bolts/NN_<slug>/intent.md",
+
+  "files_to_create": [
+    {
+      "path": "src/faas/<module>/<fichier>.py",
+      "purpose": "Décrire en 1 ligne le rôle du fichier",
+      "key_symbols": ["MaClasse", "ma_fonction"]
+    }
+  ],
+
+  "files_to_modify": [
+    {
+      "path": "src/faas/api/main.py",
+      "purpose": "Pourquoi cette modification est nécessaire",
+      "key_symbols": ["app.include_router(...)"]
+    }
+  ],
+
+  "files_to_protect": [
+    "corpus_faas/",
+    "tests/benchmark/",
+    "making_of/decisions/",
+    "making_of/bolts/00_squelette/",
+    "making_of/bolts/01_config/"
+  ],
+
+  "pydantic_schemas": [
+    {
+      "name": "MonSchema",
+      "fields": ["champ_a: str", "champ_b: int"],
+      "constraints": ["champ_a: min_length=1", "champ_b: ge=0"]
+    }
+  ],
+
+  "db_migrations": [],
+
+  "dependencies_added": [],
+
+  "risks": [
+    "Risque 1 et sa mitigation",
+    "Risque 2 et sa mitigation"
+  ],
+
+  "test_strategy": {
+    "unit": true,
+    "integration": false,
+    "e2e": false
+  },
+
+  "estimated_loc": 80,
+
+  "rationale": "Expliquer en 200-500 mots les choix non-évidents. Citer les ADR pertinents (ADR-DEV-NNN). Justifier les arbitrages (pourquoi ici plutôt que là, pourquoi cette dépendance plutôt qu'une autre, pourquoi tester ainsi)."
+}

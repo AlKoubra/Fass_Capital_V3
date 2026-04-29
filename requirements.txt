@@ -1,0 +1,6 @@
+crewai==0.86.0
+crewai-tools
+pydantic>=2.0
+pydantic-settings
+fastapi
+uvicorn[standard]

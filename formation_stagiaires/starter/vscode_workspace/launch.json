@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FastAPI — uvicorn dev",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "src.faas.api.main:app",
+        "--host", "0.0.0.0",
+        "--port", "8000",
+        "--reload"
+      ],
+      "jinja": true,
+      "justMyCode": false,
+      "env": {
+        "FAAS_ENV": "development",
+        "FAAS_LOG_LEVEL": "DEBUG"
+      }
+    },
+    {
+      "name": "Pytest — fichier courant",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-v", "--tb=long"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Pytest — tous les tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests/", "-v"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Crew dev — bolt courant",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "making_of.dev_crew.run",
+      "args": ["--bolt", "00_squelette"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}
